@@ -2,6 +2,8 @@ blueprint:
   name: Invia una notifica mobile quando un dispositivo è offline
   description: Invia una notifica quando l'entità selezionata risulta non disponibile.
   domain: automation
+  author: 27Willy
+  source_url: https://github.com/27Willy/ha-blueprints/blob/main/automation/notifiy_offline_device.yaml
   input:
     offline_device:
       name: Entità da monitorare
