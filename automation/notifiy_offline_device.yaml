@@ -1,0 +1,62 @@
+blueprint:
+  name: Invia una notifica mobile quando un dispositivo è offline
+  description: Invia una notifica quando l'entità selezionata risulta non disponibile.
+  domain: automation
+  input:
+    offline_device:
+      name: Entità da monitorare
+      description: Seleziona l'entità da controllare.
+      selector:
+        entity:
+          multiple: false
+    time_minutes:
+      name: Minuti di offline
+      description: Numero di minuti per cui l'entità deve rimanere offline prima di inviare la notifica.
+      default: 5
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: "min"
+          mode: box
+    notify_device:
+      name: Entità da notificare
+      description: Seleziona una o più entità notify.
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: notify
+    title:
+      name: Titolo
+      description: Titolo della notifica. Viene aggiunato al friendly_name dell'entità monitorata.
+      default: "è offline!"
+      selector:
+        text:
+
+mode: single
+max_exceeded: silent
+
+trigger:
+  - platform: state
+    entity_id: !input offline_device
+    to: "unavailable"
+    for:
+      minutes: !input time_minutes
+
+variables:
+  title_input: !input title
+  target_entity: !input offline_device
+  minutes_input: !input time_minutes
+  friendly_name: "{{ device_name(target_entity) or state_attr(target_entity, 'friendly_name') or target_entity }}"
+  notification_title: "{{ friendly_name }} {{ title_input }}"
+
+actions:
+  - action: notify.send_message
+    alias: "Notify cam is offline"
+    metadata: {}
+    data:
+      title: "{{ notification_title }}"
+      message: "{{ friendly_name }} è offline da più di {{ minutes_input }} minuti!"
+    target:
+      entity_id: !input notify_device
